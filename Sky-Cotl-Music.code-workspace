@@ -1,0 +1,15 @@
+{
+  "folders": [
+    {
+      "name": "Sky Cotl Music",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.venv": true,
+      "**/__pycache__": true
+    }
+  }
+}
