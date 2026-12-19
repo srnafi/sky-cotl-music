@@ -1,0 +1,31 @@
+# local / generated
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.log
+*.pyc
+.DS_Store
+Thumbs.db
+
+# big local analysis artifacts (kept locally)
+references/surinukeru-kokoro/*.png
+references/surinukeru-kokoro/*.npz
+references/surinukeru-kokoro/*.wav
+references/surinukeru-kokoro/separated/
+
+# leftover duplicate (locked by a process) - remove manually
+/clone/
+composer-clone/_duplicate_clone_locked/
+
+# large local analysis artifacts (keep locally; too big/noisy for git history)
+composer-clone/analysis/rea-analysis.json
+composer-clone/analysis/rea-analysis.formatted.json
+references/surinukeru-kokoro/audio_44k_stereo.wav
+references/surinukeru-kokoro/audio_44k_mono.wav
+references/surinukeru-kokoro/transcription_raw_outputs.npz
+references/surinukeru-kokoro/transcription_piano_other_outputs.npz
+references/surinukeru-kokoro/transcription_piano_outputs.npz
+references/surinukeru-kokoro/transcription_other_outputs.npz
+references/surinukeru-kokoro/demucs.log
+references/surinukeru-kokoro/transcribe_stems.log
