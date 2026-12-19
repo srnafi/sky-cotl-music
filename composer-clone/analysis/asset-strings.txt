@@ -1,0 +1,6 @@
+${_}/assets/audio/reverb4.wav
+${oe}/assets/audio-midi-model.json
+${ve}/_app/version.json
+,t)}})),Pt=oe(jt(),1),Ft=oe(Nt(),1);async function It(){try{await H(2e3);let e=await fetch(ue).then(e=>e.json()),t=(0,Ft.default)(G),n=(0,Ft.default)(e[W].version);if(t&&n&&(0,Pt.default)(t,n)){let{message:t,urgentMessage:n}=e[W];t&&q.warn(
+}/apple-touch-icon.png
+}/manifest.json

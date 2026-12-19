@@ -1,0 +1,207 @@
+{
+  "ok": 555,
+  "skip": 0,
+  "err": [
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/0.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/3.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/1.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/2.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/4.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/5.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/6.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/9.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/11.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/8.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/10.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/13.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/7.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/12.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/sky/Aurora/14.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/0.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/1.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/5.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/3.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/2.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/7.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/4.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/6.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/9.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/8.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/10.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/11.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/12.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/13.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/14.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/16.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/17.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/15.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/18.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/2.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/20.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Lyre/19.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/3.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/1.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/4.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/7.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/0.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/5.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/6.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/8.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/9.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/10.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/11.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/12.mp3",
+      "err": "HTTP Error 404: Not Found"
+    },
+    {
+      "url": "https://sky-music.specy.app/assets/audio/genshin/Vintage-Lyre/14.mp3",
+      "err": "HTTP Error 404: Not Found"
+    }
+  ],
+  "err_count": 227
+}

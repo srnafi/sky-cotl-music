@@ -1,0 +1,452 @@
+{
+  "B": {
+    "displayName": "DjemDjem Drum",
+    "notes": [
+      "preset",
+      "drums-8"
+    ]
+  },
+  "re": {
+    "displayName": "DunDun",
+    "notes": [
+      "preset",
+      "drums-8"
+    ]
+  },
+  "ie": {
+    "displayName": "Harmonic Keys",
+    "notes": [
+      "preset",
+      "standard-21"
+    ]
+  },
+  "ae": {
+    "displayName": "Leaping Spirit Piano",
+    "notes": [
+      "preset",
+      "standard-21"
+    ]
+  },
+  "V": {
+    "displayName": "Lingering Euphonia",
+    "notes": [
+      "preset",
+      "ukulele-21"
+    ]
+  },
+  "oe": {
+    "displayName": "Lyre",
+    "notes": [
+      "preset",
+      "standard-21"
+    ]
+  },
+  "se": {
+    "displayName": "Nightwind Horn",
+    "notes": [
+      "explicit",
+      {
+        "files": [
+          "m60.mp3",
+          "m62.mp3",
+          "m64.mp3",
+          "m65.mp3",
+          "m67.mp3",
+          "m69.mp3",
+          "m71.mp3",
+          "m48.mp3",
+          "m50.mp3",
+          "m52.mp3",
+          "m53.mp3",
+          "m55.mp3",
+          "m57.mp3",
+          "m59.mp3"
+        ],
+        "count": 0,
+        "has_file_field": true
+      }
+    ]
+  },
+  "ce": {
+    "displayName": "Old Zither",
+    "notes": [
+      "preset",
+      "standard-21"
+    ]
+  },
+  "le": {
+    "displayName": "Ukulele",
+    "notes": [
+      "preset",
+      "ukulele-21"
+    ]
+  },
+  "ue": {
+    "displayName": "Vintage Lyre",
+    "notes": [
+      "explicit",
+      {
+        "files": [],
+        "count": 21,
+        "has_file_field": false
+      }
+    ]
+  },
+  "de": {
+    "displayName": "Vodyanitsa",
+    "notes": [
+      "explicit",
+      {
+        "files": [
+          "m72.mp3",
+          "m74.mp3",
+          "m76.mp3",
+          "m77.mp3",
+          "m79.mp3",
+          "m81.mp3",
+          "m83.mp3",
+          "m60.mp3",
+          "m62.mp3",
+          "m64.mp3",
+          "m65.mp3",
+          "m67.mp3",
+          "m69.mp3",
+          "m71.mp3"
+        ],
+        "count": 0,
+        "has_file_field": true
+      }
+    ]
+  },
+  "fe": {
+    "displayName": "Zither",
+    "notes": [
+      "preset",
+      "standard-21"
+    ]
+  },
+  "pe": {
+    "displayName": "Aurora",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "me": {
+    "displayName": "Bells",
+    "notes": [
+      "preset",
+      "bells-8"
+    ]
+  },
+  "he": {
+    "displayName": "Cello",
+    "notes": [
+      "explicit",
+      {
+        "files": [],
+        "count": 15,
+        "has_file_field": false
+      }
+    ]
+  },
+  "H": {
+    "displayName": "Contrabass",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "U": {
+    "displayName": "Cymbals",
+    "notes": [
+      "preset",
+      "drums-4"
+    ]
+  },
+  "ge": {
+    "displayName": "Drum",
+    "notes": [
+      "preset",
+      "drums-8"
+    ]
+  },
+  "_e": {
+    "displayName": "DunDun",
+    "notes": [
+      "preset",
+      "drums-8"
+    ]
+  },
+  "ve": {
+    "displayName": "Flute",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "ye": {
+    "displayName": "Fortune drum",
+    "notes": [
+      "preset",
+      "drums-4"
+    ]
+  },
+  "be": {
+    "displayName": "Grand Piano",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "xe": {
+    "displayName": "Guitar",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Se": {
+    "displayName": "HandPan",
+    "notes": [
+      "preset",
+      "handpan-8"
+    ]
+  },
+  "Ce": {
+    "displayName": "Harmonica",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "we": {
+    "displayName": "Harp",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Te": {
+    "displayName": "Horn",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ee": {
+    "displayName": "Kalimba",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "De": {
+    "displayName": "Tuned Krill Horn",
+    "notes": [
+      "explicit",
+      {
+        "files": [],
+        "count": 8,
+        "has_file_field": false
+      }
+    ]
+  },
+  "Oe": {
+    "displayName": "Light Guitar",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "ke": {
+    "displayName": "Manta Ocarina",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ae": {
+    "displayName": "Ocarina",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "je": {
+    "displayName": "Panflute",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Me": {
+    "displayName": "Piano",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ne": {
+    "displayName": "Pipa",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Pe": {
+    "displayName": "Bass Synth",
+    "notes": [
+      "preset",
+      "synth-8"
+    ]
+  },
+  "Fe": {
+    "displayName": "Bird Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ie": {
+    "displayName": "Chime Synth",
+    "notes": [
+      "preset",
+      "synth-8"
+    ]
+  },
+  "Le": {
+    "displayName": "Crab Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Re": {
+    "displayName": "Dance",
+    "notes": [
+      "explicit",
+      {
+        "files": [],
+        "count": 6,
+        "has_file_field": false
+      }
+    ]
+  },
+  "ze": {
+    "displayName": "Fish Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Be": {
+    "displayName": "Jelly Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ve": {
+    "displayName": "Manta Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "He": {
+    "displayName": "Moth Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ue": {
+    "displayName": "Sine Synth",
+    "notes": [
+      "preset",
+      "synth-8"
+    ]
+  },
+  "We": {
+    "displayName": "Spirit Manta Call",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ge": {
+    "displayName": "TR-909",
+    "notes": [
+      "explicit",
+      {
+        "files": [],
+        "count": 8,
+        "has_file_field": false
+      }
+    ]
+  },
+  "Ke": {
+    "displayName": "Saxophone",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "qe": {
+    "displayName": "Small bell",
+    "notes": [
+      "preset",
+      "bells-8"
+    ]
+  },
+  "Je": {
+    "displayName": "Toy Ukulele",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Ye": {
+    "displayName": "Transverse flute",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Xe": {
+    "displayName": "Triumph HandPan",
+    "notes": [
+      "preset",
+      "handpan-8"
+    ]
+  },
+  "Ze": {
+    "displayName": "Trumpet",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "Qe": {
+    "displayName": "Violin",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "$e": {
+    "displayName": "Winter Piano",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  },
+  "et": {
+    "displayName": "Xylophone",
+    "notes": [
+      "preset",
+      "standard-15"
+    ]
+  }
+}
