@@ -1,0 +1,108 @@
+--- bar 25 ---
+  pos  0: F2 A2 C3 F3 A3 C4 F4 A4                    -> D2 F2 A2 D3 F3 A3 D4 F4                    keys=[1, 3, 5] top=F4->key3
+  pos  2: F2 A3 B3 B3 C4 A4                          -> D2 F3 G3 G3 A3 F4                          keys=[1, 3, 4, 5] top=F4->key3
+  pos  4: F2 A2 C3 F3 A3 C4                          -> D2 F2 A2 D3 F3 A3                          keys=[1, 3, 5] top=A3->key5
+  pos  6: F2 A2 C3 F3 A4 A4 C5                       -> D2 F2 A2 D3 F4 F4 A4                       keys=[1, 3, 5] top=A4->key5
+  pos  8: F2 A2 C3 A3 G4                             -> D2 F2 A2 F3 E4                             keys=[1, 2, 3, 5] top=E4->key2
+  pos 10: F2 C3 F3 C4 F4 F4 A4 A4 A4                 -> D2 A2 D3 A3 D4 D4 F4 F4 F4                 keys=[1, 3, 5] top=F4->key3
+  pos 12: F2 C3 F3 F4 A4 C5                          -> D2 A2 D3 D4 F4 A4                          keys=[1, 3, 5] top=A4->key5
+  pos 14: C4 A4                                      -> A3 F4                                      keys=[3, 5] top=F4->key3
+--- bar 26 ---
+  pos  0: B4                                         -> G4                                         keys=[4] top=G4->key4
+  pos  2: G2 A4 A4 C5                                -> E2 F4 F4 A4                                keys=[2, 3, 5] top=A4->key5
+  pos  4: G2 D3 G3 A3 D4 A4                          -> E2 B2 E3 F3 B3 F4                          keys=[2, 3, 6] top=F4->key3
+  pos  6: G2 D3 G3 A3 B3 A4                          -> E2 B2 E3 F3 G3 F4                          keys=[2, 3, 4, 6] top=F4->key3
+  pos  8: G2 D3 G3 A3 B3 G4 A4                       -> E2 B2 E3 F3 G3 E4 F4                       keys=[2, 3, 4, 6] top=F4->key3
+  pos 10: G2 D3 G3 G4                                -> E2 B2 E3 E4                                keys=[2, 6] top=E4->key2
+  pos 12: G2 D3 A3 C4 A4 C5                          -> E2 B2 F3 A3 F4 A4                          keys=[2, 3, 5, 6] top=A4->key5
+  pos 14: G2 A2 D3 G3 A3 B4 D5                       -> E2 F2 B2 E3 F3 G4 B4                       keys=[2, 3, 4, 6] top=B4->key6
+--- bar 27 ---
+  pos  0: D#2 G2 A#2 D#3 C4 D#4 G4 D#5               -> C2 E2 G2 C3 A3 C4 E4 C5                    keys=[0, 2, 4, 5, 7] top=C5->key7
+  pos  2: A#2 D#3 A#3 D#4 G#4 A#4                    -> G2 C3 G3 C4 F4 G4                          keys=[0, 3, 4] top=G4->key4
+  pos  4: D#2 A#2 D#3 D#4 G#4                        -> C2 G2 C3 C4 F4                             keys=[0, 3, 4] top=F4->key3
+  pos  6: A#2 D#3 D#4 G#4                            -> G2 C3 C4 F4                                keys=[0, 3, 4] top=F4->key3
+  pos  8: A#2 D#3 A#3 D#4 G#4 A#4                    -> G2 C3 G3 C4 F4 G4                          keys=[0, 3, 4] top=G4->key4
+  pos 10: A#2 D#3 A#3 D#4 G#4 A#4                    -> G2 C3 G3 C4 F4 G4                          keys=[0, 3, 4] top=G4->key4
+  pos 12: G#2 A#2 D#3 C4 G#4 C5                      -> F2 G2 C3 A3 F4 A4                          keys=[0, 3, 4, 5] top=A4->key5
+  pos 14: A#2 D#3 G#4                                -> G2 C3 F4                                   keys=[0, 3, 4] top=F4->key3
+--- bar 28 ---
+  pos  0: A#2 D#3 D4 G#4 A#4 D5                      -> G2 C3 B3 F4 G4 B4                          keys=[0, 3, 4, 6] top=B4->key6
+  pos  2: A#2 D#3 G#4 A#4                            -> G2 C3 F4 G4                                keys=[0, 3, 4] top=G4->key4
+  pos  4: G#2 A#2 D#3 D4 G#4 A#4 D5                  -> F2 G2 C3 B3 F4 G4 B4                       keys=[0, 3, 4, 6] top=B4->key6
+  pos  6: A#2 D#3 D#4 A#4                            -> G2 C3 C4 G4                                keys=[0, 4] top=G4->key4
+  pos  8: A#2 D#3 D#4 A#4                            -> G2 C3 C4 G4                                keys=[0, 4] top=G4->key4
+  pos 10: G2 A#2 D#3 D#4 G4 A#4                      -> E2 G2 C3 C4 E4 G4                          keys=[0, 2, 4] top=G4->key4
+  pos 12: G#2 A#2 D#3 D#4 G#4 G#4 D#5                -> F2 G2 C3 C4 F4 F4 C5                       keys=[0, 3, 4, 7] top=C5->key7
+  pos 14: A#2 D#3                                    -> G2 C3                                      keys=[0, 4] top=C3->key0
+--- bar 29 ---
+  pos  0: G#2 C3 D#3 G#3 C4                          -> F2 A2 C3 F3 A3                             keys=[0, 3, 5] top=A3->key5
+  pos  2: G#2 C3 D#3 G#3 C4 D#4 C5                   -> F2 A2 C3 F3 A3 C4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos  4: G#2 C3 D#3 G#3 C4 D#4 G#4 C5               -> F2 A2 C3 F3 A3 C4 F4 A4                    keys=[0, 3, 5] top=A4->key5
+  pos  6: G#2 C3 D#3 G#3 C4 C5                       -> F2 A2 C3 F3 A3 A4                          keys=[0, 3, 5] top=A4->key5
+  pos  8: G#2 C3 D#3 G#3 C4 D#4 A#4                  -> F2 A2 C3 F3 A3 C4 G4                       keys=[0, 3, 4, 5] top=G4->key4
+  pos 10: G#2 D#3 G#3 C4 D#4 G#4 C5                  -> F2 C3 F3 A3 C4 F4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos 12: G#2 D#3 G#3 C4 D#4 F4 C5                   -> F2 C3 F3 A3 C4 D4 A4                       keys=[0, 1, 3, 5] top=A4->key5
+  pos 14: G#2 D#3 G#3 C4 D#4 G#4 C5                  -> F2 C3 F3 A3 C4 F4 A4                       keys=[0, 3, 5] top=A4->key5
+--- bar 30 ---
+  pos  0: A#2 F3 C4 F4 A#4 C5                        -> G2 D3 A3 D4 G4 A4                          keys=[1, 4, 5] top=A4->key5
+  pos  2: A#2 F3 C4 D4 F4 A#4                        -> G2 D3 A3 B3 D4 G4                          keys=[1, 4, 5, 6] top=G4->key4
+  pos  4: A#2 F3 A#3 C4 D4 F4                        -> G2 D3 G3 A3 B3 D4                          keys=[1, 4, 5, 6] top=D4->key1
+  pos  6: A#2 F3 C4 F4                               -> G2 D3 A3 D4                                keys=[1, 4, 5] top=D4->key1
+  pos  8: F2 A#2 F3 C4 F4 A#4                        -> D2 G2 D3 A3 D4 G4                          keys=[1, 4, 5] top=G4->key4
+  pos 10: A#2 F3 C4 D#4 F4 A#4 C5                    -> G2 D3 A3 C4 D4 G4 A4                       keys=[0, 1, 4, 5] top=A4->key5
+  pos 12: A#2 F3 A#3 C4 D4 F4 A#4                    -> G2 D3 G3 A3 B3 D4 G4                       keys=[1, 4, 5, 6] top=G4->key4
+  pos 14: A#2 F3 C4 D4 F4 A#4                        -> G2 D3 A3 B3 D4 G4                          keys=[1, 4, 5, 6] top=G4->key4
+--- bar 31 ---
+  pos  0: C2 C3 G3 C4 D#4 G4                         -> A1 A2 E3 A3 C4 E4                          keys=[0, 2, 5] top=E4->key2
+  pos  2: C3 G3 C4 D#4 G4                            -> A2 E3 A3 C4 E4                             keys=[0, 2, 5] top=E4->key2
+  pos  4: C3 G3 C4 D#4 F4 G4 C5 D#5                  -> A2 E3 A3 C4 D4 E4 A4 C5                    keys=[0, 1, 2, 5, 7] top=C5->key7
+  pos  6: C3 G3 C4 D#4 G4 C5                         -> A2 E3 A3 C4 E4 A4                          keys=[0, 2, 5] top=A4->key5
+  pos  8: C3 G3 C4 D#4 G4 C5                         -> A2 E3 A3 C4 E4 A4                          keys=[0, 2, 5] top=A4->key5
+  pos 10: C3 G3 C4 D#4 G4                            -> A2 E3 A3 C4 E4                             keys=[0, 2, 5] top=E4->key2
+  pos 12: C3 G3 C4 D#4 F4 G4                         -> A2 E3 A3 C4 D4 E4                          keys=[0, 1, 2, 5] top=E4->key2
+  pos 14: C3 G3 C4 D#4 G4                            -> A2 E3 A3 C4 E4                             keys=[0, 2, 5] top=E4->key2
+--- bar 32 ---
+  pos  0: G2 C3 G3 C4 D4 F4 G4                       -> E2 A2 E3 A3 B3 D4 E4                       keys=[1, 2, 5, 6] top=E4->key2
+  pos  2: G2 G3 C4 G4                                -> E2 E3 A3 E4                                keys=[2, 5] top=E4->key2
+  pos  4: C3 G3 C4 F4 G4 C5                          -> A2 E3 A3 D4 E4 A4                          keys=[1, 2, 5] top=A4->key5
+  pos  6: G2 C3 G3 C4 D4 F4 G4 D5                    -> E2 A2 E3 A3 B3 D4 E4 B4                    keys=[1, 2, 5, 6] top=B4->key6
+  pos  8: G2 C3 G3 C4 D4 F4 G4 D5                    -> E2 A2 E3 A3 B3 D4 E4 B4                    keys=[1, 2, 5, 6] top=B4->key6
+  pos 10: G2 C3 G3 C4 D4 F4 G4                       -> E2 A2 E3 A3 B3 D4 E4                       keys=[1, 2, 5, 6] top=E4->key2
+  pos 12: G2 C3 G3 C4 D4 G4 A#4                      -> E2 A2 E3 A3 B3 E4 G4                       keys=[2, 4, 5, 6] top=G4->key4
+  pos 14: G2 C3 G3 C4 G4                             -> E2 A2 E3 A3 E4                             keys=[2, 5] top=E4->key2
+--- bar 33 ---
+  pos  0: G#2 C3 D#3 G#3 C4 D#4 G#4 C5               -> F2 A2 C3 F3 A3 C4 F4 A4                    keys=[0, 3, 5] top=A4->key5
+  pos  2: G#2 D#3 G#3 C4 D#4 G#4 C5                  -> F2 C3 F3 A3 C4 F4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos  4: G#2 D#3 G#3 C4 D#4 G#4 C5                  -> F2 C3 F3 A3 C4 F4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos  6: G#2 G#2 D#3 G#3 C4 D#4 C5                  -> F2 F2 C3 F3 A3 C4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos  8: G#2 D#3 G#3 C4 D#4 G#4                     -> F2 C3 F3 A3 C4 F4                          keys=[0, 3, 5] top=F4->key3
+  pos 10: G#2 D#3 G#3 C4 D#4 G#4 C5                  -> F2 C3 F3 A3 C4 F4 A4                       keys=[0, 3, 5] top=A4->key5
+  pos 12: G#1 G#2 D#3 G#3 C4 D#4 F4 G#4 C5           -> F1 F2 C3 F3 A3 C4 D4 F4 A4                 keys=[0, 1, 3, 5] top=A4->key5
+  pos 14: G#2 D#3 C4 D#4 G#4 A#4 C5                  -> F2 C3 A3 C4 F4 G4 A4                       keys=[0, 3, 4, 5] top=A4->key5
+--- bar 34 ---
+  pos  0: A#2 F3 A#3 D4 F4 A#4                       -> G2 D3 G3 B3 D4 G4                          keys=[1, 4, 6] top=G4->key4
+  pos  2: A#2 F3 C4 D#4 F4 A#4                       -> G2 D3 A3 C4 D4 G4                          keys=[0, 1, 4, 5] top=G4->key4
+  pos  4: A#2 F3 A#3 D4 F4 A#4 C5                    -> G2 D3 G3 B3 D4 G4 A4                       keys=[1, 4, 5, 6] top=A4->key5
+  pos  6: A#2 C4 D#4 F4 A#4 C5                       -> G2 A3 C4 D4 G4 A4                          keys=[0, 1, 4, 5] top=A4->key5
+  pos  8: A#2 F3 A#3 D4 F4 A#4 D5                    -> G2 D3 G3 B3 D4 G4 B4                       keys=[1, 4, 6] top=B4->key6
+  pos 10: A#2 F3 A#3 C4 F4 C5                        -> G2 D3 G3 A3 D4 A4                          keys=[1, 4, 5] top=A4->key5
+  pos 12: A#2 F3 A#3 D4 F4 A#4 C5                    -> G2 D3 G3 B3 D4 G4 A4                       keys=[1, 4, 5, 6] top=A4->key5
+  pos 14: A#2 F3 C4 F4 A#4 C5                        -> G2 D3 A3 D4 G4 A4                          keys=[1, 4, 5] top=A4->key5
+--- bar 35 ---
+  pos  0: C2 G2 C3 G3 C4 D#4 G4 C5                   -> A1 E2 A2 E3 A3 C4 E4 A4                    keys=[0, 2, 5] top=A4->key5
+  pos  2: C3 C4 G4 C5                                -> A2 A3 E4 A4                                keys=[2, 5] top=A4->key5
+  pos  4: C3 G3 C4 F4 G4 B4 C5 D#5 G5                -> A2 E3 A3 D4 E4 G4 A4 C5 E5                 keys=[1, 2, 4, 5, 7, 9] top=E5->key9
+  pos  6: C3 C4 C4 G4 G4                             -> A2 A3 A3 E4 E4                             keys=[2, 5] top=E4->key2
+  pos  8: C3 G3 C4 D#4 G4 C5                         -> A2 E3 A3 C4 E4 A4                          keys=[0, 2, 5] top=A4->key5
+  pos 10: C2 C3 G3 C4 G4 G4                          -> A1 A2 E3 A3 E4 E4                          keys=[2, 5] top=E4->key2
+  pos 12: C2 G2 C3 C4 D#4 G4 A#4 C5                  -> A1 E2 A2 A3 C4 E4 G4 A4                    keys=[0, 2, 4, 5] top=A4->key5
+  pos 14: C3 C4 D#4 G4 C5                            -> A2 A3 C4 E4 A4                             keys=[0, 2, 5] top=A4->key5
+--- bar 36 ---
+  pos  0: G1 G2 C4 F4 G4 B4 C5                       -> E1 E2 A3 D4 E4 G4 A4                       keys=[1, 2, 4, 5] top=A4->key5
+  pos  2: G1 G2 C4 G4                                -> E1 E2 A3 E4                                keys=[2, 5] top=E4->key2
+  pos  4: G1 G2 C4 F4 G4 C5                          -> E1 E2 A3 D4 E4 A4                          keys=[1, 2, 5] top=A4->key5
+  pos  6: G1 G2 C4 G4                                -> E1 E2 A3 E4                                keys=[2, 5] top=E4->key2
+  pos  8: G1 G2 B3 D4 G4                             -> E1 E2 G3 B3 E4                             keys=[2, 4, 6] top=E4->key2
+  pos 10: G1 G2 G2 C4 G4                             -> E1 E2 E2 A3 E4                             keys=[2, 5] top=E4->key2
+  pos 12: G1 G2 G3 D4                                -> E1 E2 E3 B3                                keys=[2, 6] top=B3->key6
+  pos 14: G1 G2 G3                                   -> E1 E2 E3                                   keys=[2] top=E3->key2
