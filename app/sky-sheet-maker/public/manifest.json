@@ -1,0 +1,96 @@
+{
+  "name": "Sky Music Nightly",
+  "short_name": "Sky Music Nightly",
+  "description": "Play instruments from Sky: Children of the Light in your browser. Learn songs, record your playing or compose your own music. Import MIDI files and export audio or sheets.",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": ".",
+      "name": "Import file in sky music",
+      "accept": {
+        "application/json": [
+          ".skysheet",
+          ".skybackup",
+          ".skytheme",
+          ".skyfolder"
+        ]
+      },
+      "icons": [
+        {
+          "src": "favicon.ico",
+          "sizes": "48x48",
+          "type": "image/x-icon"
+        },
+        {
+          "src": "logo192.png",
+          "type": "image/png",
+          "sizes": "192x192"
+        },
+        {
+          "src": "logo512.png",
+          "type": "image/png",
+          "sizes": "512x512"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "manifestData/player.webp",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "manifestData/composer.webp",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "manifestData/zenkeyboard.webp",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "manifestData/player.webp",
+      "form_factor": "wide",
+      "type": "image/png",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "manifestData/composer.webp",
+      "type": "image/png",
+      "form_factor": "wide",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "manifestData/zenkeyboard.webp",
+      "type": "image/png",
+      "form_factor": "wide",
+      "sizes": "1280x720"
+    }
+  ],
+  "start_url": ".",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#63aea7",
+  "background_color": "#495466"
+}
