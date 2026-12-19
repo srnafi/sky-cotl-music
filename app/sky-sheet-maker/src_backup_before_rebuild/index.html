@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Turn a MIDI into a playable Sky / Specy sheet. Auto-suggest instruments, split into piano/violin/cello, preview and play, and export Specy JSON." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f181f'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%236fe6d8'/%3E%3Ccircle cx='16' cy='8' r='2' fill='%23f4e7c8'/%3E%3Ccircle cx='8' cy='16' r='2' fill='%23f4e7c8'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%236fe6d8'/%3E%3C/svg%3E" />
+    <title>Sky Sheet Maker</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="7" cy="7" r="2.2" fill="#6fe6d8"/><circle cx="17" cy="7" r="2.2" fill="#f4e7c8"/><circle cx="7" cy="17" r="2.2" fill="#f4e7c8"/><circle cx="17" cy="17" r="2.2" fill="#6fe6d8"/><path d="M7 9.2v5.6M17 9.2v5.6" stroke="#9adfd6" stroke-width="1.2"/></svg>
+          </div>
+          <div>
+            <h1>Sky Sheet Maker</h1>
+            <p class="tag">MIDI -> playable Sky / Specy sheet · preview · mix · export</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="btn primary file-btn">
+            <input id="file-input" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden />
+            Open MIDI
+          </label>
+          <button id="demo-btn" class="btn ghost" type="button">Load demo</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>1. Song</h2>
+            <span id="file-meta" class="muted">No file loaded</span>
+          </div>
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a MIDI file here or click to choose one">
+            <div class="drop-title">Drop a .mid / .midi file here</div>
+            <div class="drop-sub">or click "Open MIDI / MP3". Everything stays in your browser.</div>
+            <div id="file-name" class="file-name" hidden></div>
+          </div>
+          <div id="file-error" class="error" hidden></div>
+          <details class="mp3-help">
+            <summary>Have an MP3 / audio file?</summary>
+            <div class="mp3-help-body">
+              <p>MP3-to-notes needs audio transcription (heavier than MIDI). This app reads MIDI directly. To use an MP3:</p>
+              <ol>
+                <li>Put your MP3 in a folder, then run the helper script (it makes a MIDI next to it):<br>
+                  <code>python transcribe_mp3.py "C:\path	o\song.mp3"</code>
+                </li>
+                <li>Then drop the generated <code>.mid</code> file here.</li>
+              </ol>
+              <p class="muted small">The script uses Spotify basic-pitch. Install once: <code>pip install basic-pitch</code> (Python 3.10+). It works best on clean/piano audio; busy mixes may need hand cleanup (which is why the hand-made version sounded better).</p>
+            </div>
+          </details>
+          <div id="song-stats" class="stats"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>2. Suggested setup</h2>
+            <span class="muted">based on the notes in your MIDI</span>
+          </div>
+          <div id="suggestion-box" class="suggestion-box">
+            <p class="muted">Load a MIDI to see what instruments fit it best.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>3. Build it your way</h2>
+            <span class="muted">you can override the suggestion</span>
+          </div>
+
+          <div class="field">
+            <label class="label">Mode</label>
+            <div class="seg" id="mode-seg">
+              <button class="seg-btn is-active" data-mode="auto">Suggested mix</button>
+              <button class="seg-btn" data-mode="single">One instrument</button>
+              <button class="seg-btn" data-mode="custom">Pick instruments</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="preset">Version / preset (try these)</label>
+            <select id="preset" class="select">
+              <option value="balanced" selected>Balanced (recommended) — like the good version</option>
+              <option value="more-violin">More violin (more melody presence)</option>
+              <option value="less-violin">Less violin (simple, light)</option>
+              <option value="piano-violin">Piano + Violin only</option>
+              <option value="piano-violin-cello">Piano + Violin + Cello (clean low bed)</option>
+              <option value="more-cello">More cello (stronger low end)</option>
+              <option value="raw">Raw (no cleanup — can sound messy)</option>
+            </select>
+            <p class="muted small">Presets just change the options below. You can still tweak anything.</p>
+          </div>
+
+          <div id="single-options" class="field" style="display:none">
+            <label class="label" for="single-instrument">Instrument</label>
+            <select id="single-instrument" class="select"></select>
+            <label class="check"><input type="checkbox" id="melody-only" /> <span>Melody only (highest line) instead of the whole song</span></label>
+          </div>
+
+          <div id="custom-options" class="field" style="display:none">
+            <label class="label">Instruments to use</label>
+            <div id="instrument-picks" class="picks"></div>
+            <p class="muted small">Tip: include a low instrument (Cello / Horn) if the song has deep notes, and a sustain instrument (Violin) for the singing line.</p>
+          </div>
+
+          <div class="field">
+            <label class="label">Options</label>
+            <label class="check"><input type="checkbox" id="opt-transpose" checked /> <span>Auto-fit to playable keys (move notes into range, keep white keys)</span></label>
+            <div class="opt-row">
+              <label class="muted small" for="opt-transpose-semis">Transpose (semitones)</label>
+              <select id="opt-transpose-semis" class="select small-select">
+                <option value="auto" selected>Auto</option>
+                <option value="0">0</option>
+                <option value="-12">-12</option>
+                <option value="-7">-7</option>
+                <option value="-5">-5</option>
+                <option value="-3">-3</option>
+                <option value="-2">-2</option>
+                <option value="-1">-1</option>
+                <option value="1">+1</option>
+                <option value="2">+2</option>
+                <option value="3">+3</option>
+                <option value="5">+5</option>
+                <option value="7">+7</option>
+                <option value="12">+12</option>
+              </select>
+              <span class="muted small">(use this if notes land on the "wrong" rows)</span>
+            </div>
+            <label class="check"><input type="checkbox" id="opt-holds" checked /> <span>Real hold notes where the music sustains (good for violin/cello)</span></label>
+            <label class="check"><input type="checkbox" id="opt-piano-taps" checked /> <span>Piano as taps (no long hold bars) — easier to read</span></label>
+            <label class="check"><input type="checkbox" id="opt-melody-line" checked /> <span>Lead/violin plays one melody line (no chord stacking) — smoother, less harsh</span></label>
+            <label class="check"><input type="checkbox" id="opt-prefer-cello" checked /> <span>Prefer Cello for the low part (warmer than contrabass)</span></label>
+            <div class="opt-row">
+              <label class="muted small" for="opt-violin-presence">Violin presence</label>
+              <select id="opt-violin-presence" class="select small-select">
+                <option value="normal">Normal (single line)</option>
+                <option value="more" selected>More (melody + light harmony)</option>
+                <option value="max">Max (denser)</option>
+              </select>
+            </div>
+            <div class="opt-row">
+              <label class="muted small" for="opt-cello-presence">Cello presence</label>
+              <select id="opt-cello-presence" class="select small-select">
+                <option value="normal" selected>Normal (sustained bass only)</option>
+                <option value="more">More (richer low end)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="build-btn" class="btn primary" type="button" disabled>Build sheet</button>
+            <span id="build-status" class="muted"></span>
+          </div>
+        </section>
+
+        <section class="panel panel-wide">
+          <div class="panel-head">
+            <h2>4. Result</h2>
+            <span id="result-meta" class="muted">Nothing built yet</span>
+          </div>
+          <div id="result-box" class="result-box">
+            <p class="muted">Build a sheet to preview and download it.</p>
+          </div>
+          <div class="actions" id="download-actions" style="display:none">
+            <button id="dl-combined" class="btn primary" type="button">Download combined (Specy JSON)</button>
+            <div id="dl-parts" class="dl-parts"></div>
+          </div>
+          <p class="muted small footnote">Export format: Specy “recorded” song JSON (works in <a href="https://sky-music.specy.app/composer" target="_blank" rel="noreferrer">sky-music.specy.app/composer</a>). Each note is a real timed note, so holds work.</p>
+        </section>
+
+        <section class="panel panel-wide player-panel" id="player-panel">
+          <div class="panel-head">
+            <h2>5. Play / preview</h2>
+            <span id="player-meta" class="muted">Build a sheet or import a sheet JSON to play it here</span>
+          </div>
+
+          <div class="player-toolbar">
+            <div class="transport">
+              <button id="pl-restart" class="btn ghost icon-btn" type="button" title="Restart" aria-label="Restart">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 6h2v12H7zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button id="pl-play" class="btn primary icon-btn play-btn" type="button" title="Play / Pause" aria-label="Play">
+                <svg id="pl-play-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button id="pl-stop" class="btn ghost icon-btn" type="button" title="Stop" aria-label="Stop">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>
+              </button>
+            </div>
+            <div class="time-readout">
+              <span id="pl-time-cur">0:00.0</span>
+              <span class="muted">/</span>
+              <span id="pl-time-dur">0:00.0</span>
+            </div>
+            <div class="seek-wrap">
+              <input id="pl-seek" class="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek" />
+            </div>
+            <div class="speed-wrap">
+              <label class="muted small" for="pl-speed">Speed</label>
+              <select id="pl-speed" class="select small-select">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+              </select>
+            </div>
+            <label class="check compact"><input type="checkbox" id="pl-loop" /> <span>Loop</span></label>
+          </div>
+
+          <div class="viz-wrap" id="viz-wrap">
+            <div class="viz-empty muted" id="viz-empty">No sheet loaded yet. Build a sheet above, or import a Specy sheet JSON.</div>
+            <canvas id="viz-canvas" class="viz-canvas" height="260"></canvas>
+          </div>
+
+          <div class="mixer-head">
+            <div class="mixer-title">
+              <span class="label" style="margin:0">Tracks / mix</span>
+              <span class="muted small">Change instrument, volume, mute/solo. Add more sheets to mix.</span>
+            </div>
+            <div class="mixer-actions">
+              <label class="btn ghost small file-btn">
+                <input id="import-sheet-input" type="file" accept=".json,application/json" multiple hidden />
+                Import sheet JSON (mix)
+              </label>
+              <button id="pl-export" class="btn ghost small" type="button" disabled title="Download the tracks currently audible in the player as a Specy JSON">Export mix (Specy JSON)</button>
+              <button id="pl-load-good" class="btn ghost small" type="button" title="Load the known-good hand-made reference for this song">Load "good" reference</button>
+              <button id="pl-export-mix" class="btn ghost small" type="button">Export mixed JSON</button>
+              <button id="pl-clear" class="btn ghost small" type="button">Clear tracks</button>
+            </div>
+          </div>
+          <div id="track-list" class="track-list">
+            <div class="muted small">No tracks loaded.</div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Made for Sky: Children of the Light music sheets.</span>
+        <span>Runs locally in your browser. No LLM, no upload.</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
