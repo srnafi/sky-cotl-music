@@ -8,7 +8,7 @@ import { parseMidiBuffer } from './parseMidi';
 import { analyze, pitchHistogram, fmtSec } from './analyze';
 import { buildSheet, toSpecySong, downloadJson, sanitizeName } from './convert';
 import { INSTRUMENTS, midiName, getInstrument, SKY_ROWS } from './instruments';
-import type { ParsedMidi, BuildResult, Presence, InstrumentId } from './types';
+import type { ParsedMidi, BuildResult, MixSelection, InstrumentId } from './types';
 import type { Analysis } from './analyze';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -27,7 +27,7 @@ const state: {
   result: BuildResult | null;
   lastSongJson: any | null;
   lastSongId: string | null;
-  presence: Presence;
+  mix: MixSelection;
   compareA: CompareSong | null;
   compareB: CompareSong | null;
 } = {
@@ -36,7 +36,7 @@ const state: {
   result: null,
   lastSongJson: null,
   lastSongId: null,
-  presence: { piano: 90, violin: 55, cello: 0 },
+  mix: { piano: true, violin: true, cello: false },
   compareA: null,
   compareB: null,
 };
@@ -51,8 +51,6 @@ function fmtMs(ms: number): string {
   const s = Math.floor(total % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
 }
-
-function clamp(n: number, a: number, b: number) { return Math.max(a, Math.min(b, n)); }
 
 function setText(id: string, v: string) { const el = $(id); if (el) el.textContent = v; }
 function setHtml(id: string, v: string) { const el = $(id); if (el) el.innerHTML = v; }
@@ -110,7 +108,7 @@ function describeDistance(id: InstrumentId, a: Analysis): string {
     else if (a.minMidi < inst.low) distSemis = inst.low - a.minMidi;
     else distSemis = 0;
   }
-  const distText = distSemis === 0 ? 'Song range sits inside this instrument.' : `Song reaches ${distSemis} semitone${distSemis === 1 ? '' : 's'} outside this range (auto-fit will fold it).`;
+  const distText = distSemis === 0 ? 'Song range sits inside this instrument.' : `Song reaches ${distSemis} semitone${distSemis === 1 ? '' : 's'} outside this range (notes will be folded by octaves).`;
   return parts.join(', ') + '. ' + distText;
 }
 
@@ -272,14 +270,14 @@ function renderMix() {
   const a = state.analysis;
   box.innerHTML = ids.map(id => {
     const inst = getInstrument(id);
-    const val = state.presence[id.toLowerCase() as keyof Presence];
-    const on = val > 0;
+    const key = id.toLowerCase() as keyof MixSelection;
+    const on = state.mix[key];
     const fit = a ? a.fits[id].fitPercent : null;
     const note = id === 'Piano'
-      ? 'Single taps (no hold). Carries rhythm and chords.'
+      ? 'Full melody and rhythm. Single taps only.'
       : id === 'Violin'
-        ? 'Hold notes. Carries the singing melody line.'
-        : 'Hold notes. Carries low sustained notes (C2–C4).';
+        ? 'Sustained melody and support. Holds notes.'
+        : 'Low sustained bass. Sparse holds.';
     return `
       <div class="mix-card ${on ? 'is-on' : 'is-off'}" style="--c:${inst.color}">
         <div class="mix-top">
@@ -288,9 +286,8 @@ function renderMix() {
             <span class="dot" style="background:${inst.color}"></span>
             <span class="mix-name">${esc(inst.label)}</span>
           </label>
-          <span class="mix-val" id="mix-val-${id}">${val}%</span>
+          <span class="mix-state">${on ? 'On' : 'Off'}</span>
         </div>
-        <input class="mix-range" data-mix-range="${id}" type="range" min="0" max="100" value="${val}" />
         <div class="mix-meta">
           <span>${note}</span>
           ${fit !== null ? `<span class="mix-fit">${fit}% fit</span>` : ''}
@@ -301,35 +298,18 @@ function renderMix() {
   box.querySelectorAll<HTMLInputElement>('input[data-mix-toggle]').forEach(inp => {
     inp.addEventListener('change', () => {
       const id = inp.dataset.mixToggle as InstrumentId;
-      const key = id.toLowerCase() as keyof Presence;
-      if (inp.checked) {
-        state.presence[key] = state.presence[key] > 0 ? state.presence[key] : (state.analysis ? (state.analysis.suggested[key] || 50) : 50);
-      } else {
-        state.presence[key] = 0;
-      }
+      const key = id.toLowerCase() as keyof MixSelection;
+      state.mix[key] = inp.checked;
       renderMix();
-    });
-  });
-  box.querySelectorAll<HTMLInputElement>('input[data-mix-range]').forEach(inp => {
-    inp.addEventListener('input', () => {
-      const id = inp.dataset.mixRange as InstrumentId;
-      const key = id.toLowerCase() as keyof Presence;
-      state.presence[key] = clamp(Number(inp.value), 0, 100);
-      const label = $(`mix-val-${id}`);
-      if (label) label.textContent = `${state.presence[key]}%`;
-      const toggle = box.querySelector<HTMLInputElement>(`input[data-mix-toggle="${id}"]`);
-      if (toggle) toggle.checked = state.presence[key] > 0;
-      const card = inp.closest('.mix-card');
-      if (card) { card.classList.toggle('is-on', state.presence[key] > 0); card.classList.toggle('is-off', state.presence[key] === 0); }
     });
   });
 }
 
-function applySuggestedPresence() {
+function applySuggestedMix() {
   if (state.analysis) {
-    state.presence = { ...state.analysis.suggested };
+    state.mix = { ...state.analysis.suggested };
   } else {
-    state.presence = { piano: 90, violin: 55, cello: 0 };
+    state.mix = { piano: true, violin: true, cello: false };
   }
   renderMix();
 }
@@ -371,13 +351,13 @@ async function handleFile(file: File) {
       state.midi = midi;
       state.analysis = analyze(midi);
       state.result = null;
-      state.presence = { ...state.analysis.suggested };
+      state.mix = { ...state.analysis.suggested };
       renderSong();
       renderFit();
       renderMix();
       const buildBtn = $('build-btn') as HTMLButtonElement | null;
       if (buildBtn) buildBtn.disabled = false;
-      setText('build-status', 'Audio converted to notes automatically. The mix is set to the best fit — press Build sheet.');
+      setText('build-status', 'Audio converted to notes automatically. The instruments are set to the best fit — press Build sheet.');
       return;
     } catch (err: any) {
       console.error(err);
@@ -414,13 +394,13 @@ async function handleFile(file: File) {
     state.midi = midi;
     state.analysis = analyze(midi);
     state.result = null;
-    state.presence = { ...state.analysis.suggested };
+    state.mix = { ...state.analysis.suggested };
     renderSong();
     renderFit();
     renderMix();
     const buildBtn = $('build-btn') as HTMLButtonElement | null;
     if (buildBtn) buildBtn.disabled = midi.notes.length === 0;
-    setText('build-status', midi.notes.length ? 'Ready. The mix below is set to the best fit — you can change it, then press Build sheet.' : 'This MIDI has no notes.');
+    setText('build-status', midi.notes.length ? 'Ready. The instruments below are set to the best fit — you can change them, then press Build sheet.' : 'This MIDI has no notes.');
   } catch (err) {
     console.error(err);
     showError('Could not read this MIDI file. Make sure it is a valid .mid/.midi file.');
@@ -431,9 +411,9 @@ async function handleFile(file: File) {
 function currentSongName(): string {
   const base = state.midi ? state.midi.fileName.replace(/\.[^.]+$/, '') : (state.result?.name || 'song');
   const parts: string[] = [];
-  if (state.presence.piano > 0) parts.push('Piano');
-  if (state.presence.violin > 0) parts.push('Violin');
-  if (state.presence.cello > 0) parts.push('Cello');
+  if (state.mix.piano) parts.push('Piano');
+  if (state.mix.violin) parts.push('Violin');
+  if (state.mix.cello) parts.push('Cello');
   const suffix = parts.length ? ` - ${parts.join('+')}` : '';
   return base + suffix;
 }
@@ -443,7 +423,7 @@ function doBuild() {
   const autoFit = ($('opt-autofit') as HTMLInputElement | null)?.checked ?? true;
   setText('build-status', 'Building...');
   try {
-    const result = buildSheet(state.midi, { presence: state.presence, transpose: autoFit ? 'auto' : 0 });
+    const result = buildSheet(state.midi, { mix: state.mix, transpose: autoFit ? 'auto' : 0 });
     // name override
     result.name = currentSongName();
     state.result = result;
@@ -561,17 +541,27 @@ async function saveSongToComposerDb(song: any): Promise<string> {
   }
 }
 
+function mountComposer(id: string) {
+  // A loaded composer page arms a beforeunload guard. Setting src on that live
+  // page makes the browser ask "Leave site?". A fresh frame never unloads one.
+  const old = document.getElementById('composer-frame') as HTMLIFrameElement | null;
+  const frame = document.createElement('iframe');
+  frame.id = 'composer-frame';
+  frame.className = 'composer-frame';
+  frame.title = 'Sky Music Nightly composer';
+  frame.loading = 'lazy';
+  frame.src = `/composer/index.html?songId=${encodeURIComponent(id)}&t=${Date.now()}`;
+  if (old) old.replaceWith(frame);
+  else document.querySelector('.composer-wrap')?.appendChild(frame);
+}
+
 async function loadIntoComposer(song: any) {
   const status = $('composer-status');
-  const frame = $('composer-frame') as HTMLIFrameElement | null;
   try {
     if (status) status.textContent = 'Loading into composer...';
     const id = await saveSongToComposerDb(song);
     state.lastSongId = id;
-    if (frame) {
-      // Navigate the composer to this song id. (Cache-bust avoids stale iframe state.)
-      frame.src = `/composer/index.html?songId=${encodeURIComponent(id)}&t=${Date.now()}`;
-    }
+    mountComposer(id);
     if (status) status.textContent = 'Loaded. Press play in the composer below (give it a moment to load the sounds). If it does not appear, click "Open composer in new tab".';
   } catch (err) {
     console.error(err);
@@ -846,7 +836,7 @@ function wire() {
 
   // build
   $('build-btn')?.addEventListener('click', doBuild);
-  $('reset-fit-btn')?.addEventListener('click', () => { applySuggestedPresence(); setText('build-status', 'Reset to the best fit.'); });
+  $('reset-fit-btn')?.addEventListener('click', () => { applySuggestedMix(); setText('build-status', 'Reset instruments to the best fit.'); });
   $('download-btn')?.addEventListener('click', downloadCurrent);
   $('open-newtab-btn')?.addEventListener('click', openInNewTab);
 

@@ -15,7 +15,7 @@ Open http://127.0.0.1:5175/
 
 1. **Song file** — drop/choose a `.mid/.midi` (or `.mp3`/audio; audio is converted to notes automatically).
 2. **How it fits** — see how notes land in the Sky range and how well Piano / Violin / Cello fit.
-3. **Mix** — Piano / Violin / Cello on/off + presence (default = most fitting). Piano = taps only; Violin/Cello = held notes (cello = low sustained notes).
+3. **Instruments** — turn Piano / Violin / Cello on or off. The app assigns notes by role: Piano carries the full melody and rhythm, Violin takes the string or sustained line, Cello takes sustained low notes.
 4. **Build sheet** — loads the sheet into the real Sky Music Nightly composer player below (and you can download the JSON).
 
 The embedded player is the real Specy/Sky composer (from `../../composer-clone/specy-sky-nightly`), so playback/sound match the real composer.

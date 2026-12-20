@@ -25,8 +25,8 @@ Then open http://127.0.0.1:5175/
 ## How the app behaves
 
 - Load a `.mid/.midi` (or an `.mp3`/audio — it is converted to notes automatically).
-- It shows how notes fit Piano / Violin / Cello (C4-C6 / C4-C6 / C2-C4) and picks the most-fitting mix by default (you can change presence).
-- Piano = single taps. Violin/Cello = held (sustained) notes (cello = low sustained notes).
+- It shows how notes fit Piano / Violin / Cello (C4-C6 / C4-C6 / C2-C4) and picks the most-fitting instruments by default (you can turn each one on or off).
+- Piano = full melody and rhythm with single taps. Violin = string or sustained line with holds. Cello = low sustained notes with holds.
 - Build sheet -> loads into the real Specy/Sky composer player embedded in the app.
 
 Note: `node_modules/` and Python `.venv/` are kept local (not something to commit).

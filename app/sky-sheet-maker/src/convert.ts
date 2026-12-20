@@ -1,82 +1,217 @@
-import type { BuildResult, BuiltTrack, InstrumentId, MappedNote, ParsedMidi, RawNote, Presence } from './types';
-import { getInstrument, toNominal, snapWhite, isWhite, foldIntoRange, midiName } from './instruments';
-import { analyze } from './analyze';
+import type {
+  BuildResult, BuiltTrack, MappedNote, ParsedMidi, RawNote, MixSelection, SkyInstrument, TrackRole,
+} from './types';
+import { getInstrument, toNominal, snapWhite } from './instruments';
 
 export interface BuildOptions {
-  presence: Presence;          // 0-100 per instrument (0 = off)
-  transpose: number | 'auto';  // semitones
+  mix: MixSelection;
+  transpose: number | 'auto';
 }
 
 interface Ev {
   src: RawNote;
-  time: number;   // sec
-  dur: number;    // sec
-  midi: number;   // original
-  t: number;      // transposed
-  white: number;  // transposed snapped to white key
-}
-
-function clamp(n: number, a: number, b: number) { return Math.max(a, Math.min(b, n)); }
-
-function chooseTranspose(notes: RawNote[]): number {
-  if (notes.length === 0) return 0;
-  const pitches = notes.map(n => n.midi).slice().sort((a, b) => a - b);
-  const p10 = pitches[Math.floor(pitches.length * 0.1)] ?? pitches[0];
-  const p90 = pitches[Math.floor(pitches.length * 0.9)] ?? pitches[pitches.length - 1];
-  const center = (p10 + p90) / 2;
-  // target center around 72 (C5) so melody sits in C4-C6 and lows can fold to C2-C4
-  const base = Math.round((72 - center) / 1);
-  const candidates: number[] = [];
-  for (let s = -24; s <= 24; s++) candidates.push(s);
-  // also try exact octave shifts from base
-  for (const o of [-24, -12, 0, 12, 24]) candidates.push(base + o);
-
-  let bestT = 0;
-  let bestScore = -Infinity;
-  for (const t of candidates) {
-    let inMid = 0;
-    let inLow = 0;
-    let inHigh = 0;
-    let black = 0;
-    let extreme = 0;
-    for (const n of notes) {
-      const m = n.midi + t;
-      if (m >= 60 && m <= 84) inMid++;
-      else if (m >= 36 && m < 60) inLow++;
-      else if (m > 84 && m <= 96) inHigh++;
-      if (!isWhite(m)) black++;
-      if (m < 24 || m > 96) extreme++;
-    }
-    // Prefer: most notes in C4-C6 (piano/violin home), some in C2-C4 (cello), few black keys, few extreme
-    const score = inMid * 3 + inLow * 1.2 + inHigh * 0.5 - black * 0.15 - extreme * 2 - Math.abs(t) * 0.01;
-    if (score > bestScore) { bestScore = score; bestT = t; }
-  }
-  // snap to integer
-  return bestT;
-}
-
-function makeEvents(notes: RawNote[], transpose: number): Ev[] {
-  return notes.map(src => {
-    const t = src.midi + transpose;
-    const white = snapWhite(Math.round(t));
-    return { src, time: src.time, dur: Math.max(0.05, src.duration), midi: src.midi, t, white };
-  }).sort((a, b) => a.time - b.time || a.white - b.white);
+  time: number;
+  dur: number;
+  midi: number;
+  t: number;
+  white: number;
+  role: TrackRole;
 }
 
 interface TimeGroup {
-  time: number;      // sec (bucket start)
+  time: number;
   events: Ev[];
 }
 
-function groupByTime(events: Ev[], windowSec = 0.06): TimeGroup[] {
+interface Section {
+  start: number;
+  end: number;
+  tonic: number;
+  mode: 'major' | 'minor';
+  shift: number;
+}
+
+interface KeyGuess {
+  tonic: number;
+  mode: 'major' | 'minor';
+  score: number;
+}
+
+const MAJOR_STEPS = [0, 2, 4, 5, 7, 9, 11];
+const MINOR_STEPS = [0, 2, 3, 5, 7, 8, 10]; // natural minor
+
+function clamp(n: number, a: number, b: number) { return Math.max(a, Math.min(b, n)); }
+
+function median(values: number[]): number {
+  if (values.length === 0) return 0;
+  const s = values.slice().sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function detectKey(notes: { midi: number; time: number; duration: number }[], start: number, end: number): KeyGuess {
+  const hist = new Array(12).fill(0);
+  let count = 0;
+  let lastLowPc = -1;
+  let lastLowTime = -1;
+  for (const n of notes) {
+    if (n.time < start || n.time >= end) continue;
+    const pc = ((n.midi % 12) + 12) % 12;
+    hist[pc] += Math.max(0.05, n.duration);
+    count++;
+    if (n.midi < 60 && n.time > lastLowTime) {
+      lastLowTime = n.time;
+      lastLowPc = pc;
+    }
+  }
+  if (count < 8) return { tonic: 0, mode: 'major', score: -1 };
+  const total = hist.reduce((s, v) => s + v, 0);
+  let best: KeyGuess = { tonic: 0, mode: 'major', score: -1 };
+  let bestRank = -Infinity;
+  for (let tonic = 0; tonic < 12; tonic++) {
+    for (const mode of ['major', 'minor'] as const) {
+      const steps = mode === 'major' ? MAJOR_STEPS : MINOR_STEPS;
+      let inScale = 0;
+      for (let pc = 0; pc < 12; pc++) {
+        const rel = ((pc - tonic) % 12 + 12) % 12;
+        if (steps.includes(rel)) inScale += hist[pc];
+      }
+      const scaleScore = total > 0 ? inScale / total : 0;
+      const tonicScore = total > 0 ? hist[tonic] / total : 0;
+      const lastLowTie = lastLowPc === tonic ? 0.04 : 0;
+      const rank = scaleScore + tonicScore * 0.08 + lastLowTie;
+      if (rank > bestRank) {
+        bestRank = rank;
+        best = { tonic, mode, score: scaleScore };
+      }
+    }
+  }
+  return best;
+}
+
+function relativeMajor(key: KeyGuess): number {
+  return key.mode === 'minor' ? (key.tonic + 3) % 12 : key.tonic;
+}
+
+function shiftForKey(key: KeyGuess): number {
+  const target = key.mode === 'minor' ? 9 : 0; // A minor or C major
+  const raw = ((target - key.tonic + 6) % 12 + 12) % 12 - 6; // [-6, 5]
+  return raw;
+}
+
+function melodyPitch(notes: RawNote[]): number {
+  if (notes.length === 0) return 72;
+  const p = notes.map(n => n.midi).sort((a, b) => a - b);
+  return p[Math.min(p.length - 1, Math.floor(p.length * 0.85))];
+}
+
+function pitchClassHistogram(notes: { midi: number; time: number; duration: number }[], start: number, end: number): number[] {
+  const h = new Array(12).fill(0);
+  for (const n of notes) {
+    if (n.time < start || n.time >= end) continue;
+    h[((n.midi % 12) + 12) % 12] += Math.max(0.05, n.duration);
+  }
+  const total = h.reduce((s, v) => s + v, 0);
+  return total > 0 ? h.map(v => v / total) : h;
+}
+
+function histogramDistance(a: number[], b: number[]): number {
+  let sum = 0;
+  for (let i = 0; i < 12; i++) sum += (a[i] - b[i]) ** 2;
+  return Math.sqrt(sum);
+}
+
+function planTranspose(midi: ParsedMidi, mode: number | 'auto', warnings: string[]): Section[] {
+  const notes = midi.notes;
+  const duration = Math.max(0, ...notes.map(n => n.time + n.duration));
+  if (mode !== 'auto') {
+    const shift = Math.round(mode);
+    if (shift !== 0) warnings.push(`Notes moved by ${shift > 0 ? '+' : ''}${shift} semitones (manual).`);
+    return [{ start: 0, end: duration + 1, tonic: 0, mode: 'major', shift }];
+  }
+  if (notes.length < 40 || duration < 20) {
+    return [{ start: 0, end: duration + 1, tonic: 0, mode: 'major', shift: 0 }];
+  }
+
+  const bpm = midi.bpm && midi.bpm > 20 ? midi.bpm : 120;
+  const barSec = (midi.beatsPerBar || 4) * 60 / bpm;
+  const totalBars = Math.max(1, Math.floor(duration / barSec));
+  const minBars = 8;
+  if (totalBars < minBars * 2) {
+    const key = detectKey(notes, 0, duration + 1);
+    const shift = shiftForKey(key);
+    const melody = melodyPitch(notes);
+    const adjusted = adjustOctave(shift, melody);
+    return [{ start: 0, end: duration + 1, ...key, shift: adjusted }];
+  }
+
+  const globalKey = detectKey(notes, 0, duration + 1);
+  const melody = melodyPitch(notes);
+  const windowBars = 4;
+  const candidates: { bar: number; dist: number }[] = [];
+  const maxBar = totalBars - minBars;
+  for (let bar = minBars; bar <= maxBar; bar++) {
+    const split = bar * barSec;
+    const leftStart = Math.max(0, split - windowBars * barSec);
+    const rightEnd = Math.min(duration, split + windowBars * barSec);
+    const left = detectKey(notes, leftStart, split);
+    const right = detectKey(notes, split, rightEnd);
+    if (left.score < 0.55 || right.score < 0.55) continue;
+    if (relativeMajor(left) === relativeMajor(right)) continue;
+    const dist = histogramDistance(
+      pitchClassHistogram(notes, leftStart, split),
+      pitchClassHistogram(notes, split, rightEnd),
+    );
+    candidates.push({ bar, dist });
+  }
+
+  if (candidates.length > 0) {
+    const maxDist = Math.max(...candidates.map(c => c.dist));
+    // Pick the earliest strong change. The peak can sit one bar late.
+    const chosen = candidates.find(c => c.dist >= maxDist * 0.90) ?? candidates[0];
+    const split = chosen.bar * barSec;
+    const leftKey = detectKey(notes, 0, split);
+    const rightKey = detectKey(notes, split, duration + 1);
+    if (relativeMajor(leftKey) !== relativeMajor(rightKey)) {
+      const leftShift = adjustOctave(shiftForKey(leftKey), melody);
+      const rightShift = adjustOctave(shiftForKey(rightKey), melody);
+      warnings.push(`Key change at bar ${chosen.bar}: ${keyName(leftKey)} to ${keyName(rightKey)}.`);
+      return [
+        { start: 0, end: split, ...leftKey, shift: leftShift },
+        { start: split, end: duration + 1, ...rightKey, shift: rightShift },
+      ];
+    }
+  }
+
+  const shift = adjustOctave(shiftForKey(globalKey), melody);
+  return [{ start: 0, end: duration + 1, ...globalKey, shift }];
+}
+
+function adjustOctave(shift: number, melody: number): number {
+  let s = shift;
+  if (melody + s < 60) s += 12;
+  else if (melody + s > 84) s -= 12;
+  return s;
+}
+
+function keyName(key: KeyGuess): string {
+  const names = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  return `${names[key.tonic]} ${key.mode}`;
+}
+
+function makeTranspose(sections: Section[]): (time: number) => number {
+  return (time: number) => {
+    for (const s of sections) if (time >= s.start && time < s.end) return s.shift;
+    return sections[sections.length - 1]?.shift ?? 0;
+  };
+}
+
+function groupByOnset(events: Ev[], windowSec = 0.04): TimeGroup[] {
   const groups: TimeGroup[] = [];
   for (const ev of events) {
     const g = groups[groups.length - 1];
-    if (g && Math.abs(ev.time - g.time) <= windowSec) {
-      g.events.push(ev);
-    } else {
-      groups.push({ time: ev.time, events: [ev] });
-    }
+    if (g && Math.abs(ev.time - g.time) <= windowSec) g.events.push(ev);
+    else groups.push({ time: ev.time, events: [ev] });
   }
   return groups;
 }
@@ -92,72 +227,125 @@ function dedupe(notes: MappedNote[]): MappedNote[] {
   return [...best.values()].sort((a, b) => a.timeMs - b.timeMs || a.nominal - b.nominal);
 }
 
-function thinByPresence<T>(items: T[], presence: number, keepFirstLast = true): T[] {
-  if (presence >= 100) return items;
-  if (presence <= 0) return [];
-  if (items.length <= 2) return items.slice();
-  const keepRatio = clamp(presence / 100, 0, 1);
-  const out: T[] = [];
-  for (let i = 0; i < items.length; i++) {
-    const isEdge = keepFirstLast && (i === 0 || i === items.length - 1);
-    if (isEdge) { out.push(items[i]); continue; }
-    // deterministic thinning: keep evenly by index
-    const pos = i / (items.length - 1);
-    // keep if the "bucket" for this item falls under ratio
-    const q = Math.floor(pos * items.length * keepRatio);
-    const qPrev = Math.floor(((i - 1) / (items.length - 1)) * items.length * keepRatio);
-    if (q !== qPrev) out.push(items[i]);
-  }
-  // ensure we don't return empty when presence > 0
-  if (out.length === 0 && items.length > 0) out.push(items[Math.floor(items.length / 2)]);
-  return out;
+// Shift a note by octaves until it fits the instrument range.
+function fitNominal(nominal: number, inst: SkyInstrument): number {
+  let n = nominal;
+  while (n < inst.low) n += 12;
+  while (n > inst.high) n -= 12;
+  return n;
 }
 
-function median(values: number[]): number {
-  if (values.length === 0) return 0;
-  const s = values.slice().sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+// Add the notes of a disabled instrument to a selected one.
+function mergeNotes(base: MappedNote[], extra: MappedNote[], inst: SkyInstrument): MappedNote[] {
+  const moved = extra.map(note => ({ ...note, nominal: fitNominal(note.nominal, inst) }));
+  return dedupe([...base, ...moved]);
+}
+
+function thinChord<T extends { ev: Ev }>(items: T[], max: number): T[] {
+  if (items.length <= max) return items;
+  const sorted = items.slice().sort((a, b) => a.ev.white - b.ev.white);
+  const out: T[] = [sorted[0], sorted[sorted.length - 1]];
+  const inner = sorted.slice(1, -1);
+  const need = max - 2;
+  for (let i = 0; i < need && inner.length > 0; i++) {
+    const idx = Math.round(((i + 1) * (inner.length + 1)) / (need + 1)) - 1;
+    out.push(inner[clamp(idx, 0, inner.length - 1)]);
+  }
+  const seen = new Set<T>();
+  return out.filter(x => { if (seen.has(x)) return false; seen.add(x); return true; }).sort((a, b) => a.ev.white - b.ev.white);
+}
+
+function foldLowForPiano(midi: number): number {
+  let p = snapWhite(Math.round(midi));
+  while (p < 60) p += 12;
+  while (p > 72) p -= 12;
+  return p;
+}
+
+function trackRoles(midi: ParsedMidi): Map<number, TrackRole> {
+  const map = new Map<number, TrackRole>();
+  for (const t of midi.tracks) map.set(t.index, t.role);
+  return map;
 }
 
 export function buildSheet(midi: ParsedMidi, opts: BuildOptions): BuildResult {
   const warnings: string[] = [];
   const sourceNotes = midi.notes;
-  const analysis = analyze(midi);
 
   if (sourceNotes.length === 0) {
-    return { name: midi.fileName.replace(/\.[^.]+$/, '') || 'song', bpm: midi.bpm ? Math.round(midi.bpm) : 120, tracks: [], warnings: ['This MIDI has no notes.'], stats: { sourceNotes: 0, placedNotes: 0, transposed: 0, dropped: 0 } };
+    return {
+      name: midi.fileName.replace(/\.[^.]+$/, '') || 'song',
+      bpm: midi.bpm ? Math.round(midi.bpm) : 120,
+      tracks: [],
+      warnings: ['This MIDI has no notes.'],
+      stats: { sourceNotes: 0, placedNotes: 0, transposed: 0, dropped: 0 },
+    };
   }
 
-  const presence: Presence = {
-    piano: clamp(Math.round(opts.presence.piano), 0, 100),
-    violin: clamp(Math.round(opts.presence.violin), 0, 100),
-    cello: clamp(Math.round(opts.presence.cello), 0, 100),
+  const mix: MixSelection = {
+    piano: Boolean(opts.mix.piano),
+    violin: Boolean(opts.mix.violin),
+    cello: Boolean(opts.mix.cello),
   };
-
-  if (presence.piano === 0 && presence.violin === 0 && presence.cello === 0) {
-    return { name: midi.fileName.replace(/\.[^.]+$/, '') || 'song', bpm: midi.bpm ? Math.round(midi.bpm) : 120, tracks: [], warnings: ['All instruments are off. Turn at least one on.'], stats: { sourceNotes: sourceNotes.length, placedNotes: 0, transposed: 0, dropped: 0 } };
+  if (!mix.piano && !mix.violin && !mix.cello) {
+    return {
+      name: midi.fileName.replace(/\.[^.]+$/, '') || 'song',
+      bpm: midi.bpm ? Math.round(midi.bpm) : 120,
+      tracks: [],
+      warnings: ['Choose at least one instrument.'],
+      stats: { sourceNotes: sourceNotes.length, placedNotes: 0, transposed: 0, dropped: 0 },
+    };
   }
 
-  let transpose = 0;
-  if (opts.transpose === 'auto') {
-    transpose = chooseTranspose(sourceNotes);
-    if (transpose !== 0) warnings.push(`Auto-fit moved notes by ${transpose > 0 ? '+' : ''}${transpose} semitones so they fit the Sky range better.`);
-  } else {
-    transpose = Math.round(opts.transpose);
-    if (transpose !== 0) warnings.push(`Notes moved by ${transpose > 0 ? '+' : ''}${transpose} semitones (manual).`);
-  }
+  const roles = trackRoles(midi);
+  const sections = planTranspose(midi, opts.transpose, warnings);
+  const getTranspose = makeTranspose(sections);
+  const transposeStart = sections[0]?.shift ?? 0;
 
-  const events = makeEvents(sourceNotes, transpose);
-  const groups = groupByTime(events, 0.06);
+  const events: Ev[] = sourceNotes.map(src => {
+    const t = src.midi + getTranspose(src.time);
+    return {
+      src,
+      time: src.time,
+      dur: Math.max(0.05, src.duration),
+      midi: src.midi,
+      t,
+      white: snapWhite(Math.round(t)),
+      role: roles.get(src.track) ?? 'other',
+    };
+  }).sort((a, b) => a.time - b.time || a.white - b.white);
 
-  // Estimate a "typical chord length" for violin holds (until next group, capped)
-  const gaps: number[] = [];
-  for (let i = 0; i < groups.length - 1; i++) {
-    const g = groups[i + 1].time - groups[i].time;
-    if (g > 0.05 && g < 4) gaps.push(g);
+  let pianoSource = events.filter(e => e.role === 'piano');
+  const stringSource = events.filter(e => e.role === 'strings');
+  const hasPianoTrack = pianoSource.length > 0;
+  if (pianoSource.length === 0) {
+    // No clear piano track. Use the remaining melodic material.
+    pianoSource = events.filter(e => e.role !== 'strings' && e.role !== 'bass');
+    if (pianoSource.length === 0) pianoSource = events.slice();
   }
-  const medGap = median(gaps) || 0.5;
+  const hasStringTrack = stringSource.length > 0;
+
+  if (!hasPianoTrack && mix.piano) warnings.push('No piano track found. Piano uses the main melodic tracks.');
+  if (!hasStringTrack && mix.violin) warnings.push('No string track found. Violin uses long piano notes.');
+  if (!mix.piano) warnings.push('Piano is off. Its notes moved to the selected instruments.');
+  if (!mix.violin) warnings.push('Violin is off. Its notes moved to the selected instruments.');
+  if (!mix.cello) warnings.push('Cello is off. Its notes moved to the selected instruments.');
+
+  // Build all three lines, even when an instrument is off. Off lines merge below.
+  const gen = { piano: true, violin: true, cello: true };
+
+  // Violin entry: first sustained mid/high note. Used to keep cello out of the intro.
+  let violinEntry = Infinity;
+  const entryPool = hasStringTrack ? stringSource : pianoSource;
+  for (const e of entryPool) {
+    if (e.white >= 60 && e.dur >= 0.35) { violinEntry = Math.min(violinEntry, e.time); }
+  }
+  if (!isFinite(violinEntry)) violinEntry = 0;
+
+  const songEnd = Math.max(0, ...events.map(e => e.time + e.dur));
+  const buildStart = songEnd * 0.55;
+  const buildEnd = songEnd * 0.92;
+  const inBuild = (t: number) => t >= buildStart && t < buildEnd;
 
   const pianoInst = getInstrument('Piano');
   const violinInst = getInstrument('Violin');
@@ -168,190 +356,173 @@ export function buildSheet(midi: ParsedMidi, opts: BuildOptions): BuildResult {
   const celloNotes: MappedNote[] = [];
   let dropped = 0;
 
-  // --- PIANO (taps, always 120ms) ---
-  // Style reference (3-track): piano taps the chord tones at each harmonic moment.
-  if (presence.piano > 0) {
-    for (let gi = 0; gi < groups.length; gi++) {
-      const g = groups[gi];
-      // collect unique nominals in piano range
+  // ---------- Piano: full piano track, taps only ----------
+  if (gen.piano) {
+    const pianoGroups = groupByOnset(pianoSource);
+    for (const g of pianoGroups) {
       const byNominal = new Map<number, Ev>();
       for (const ev of g.events) {
-        // map into piano range (C4-C6)
-        const folded = foldIntoRange(ev.white, pianoInst.low, pianoInst.high);
-        let p = folded.midi;
-        if (!pianoInst.nominals.includes(p)) {
-          // snap to nearest nominal
-          let best = pianoInst.nominals[0], bd = Infinity;
-          for (const n of pianoInst.nominals) { const d = Math.abs(n - p); if (d < bd) { bd = d; best = n; } }
-          p = best;
+        let nominal: number;
+        if (ev.white >= 60) {
+          nominal = toNominal(ev.t, pianoInst).nominal;
+        } else {
+          const isIntro = g.time < violinEntry;
+          if (ev.dur >= 0.9 && !isIntro) continue; // cello owns sustained low notes
+          nominal = toNominal(foldLowForPiano(ev.t), pianoInst).nominal;
         }
-        const prev = byNominal.get(p);
-        if (!prev || ev.dur > prev.dur) byNominal.set(p, ev);
-      }
-      let chord = [...byNominal.values()].sort((a, b) => a.white - b.white);
-      // presence thinning: keep important tones (lowest, highest, then some middle)
-      if (presence.piano < 100 && chord.length > 1) {
-        const maxVoices = presence.piano >= 75 ? chord.length : presence.piano >= 45 ? Math.max(2, Math.ceil(chord.length * 0.7)) : Math.max(1, Math.ceil(chord.length * 0.4));
-        if (chord.length > maxVoices) {
-          // keep outer voices + spread
-          const kept: Ev[] = [];
-          const step = (chord.length - 1) / Math.max(1, maxVoices - 1);
-          const used = new Set<number>();
-          for (let k = 0; k < maxVoices; k++) {
-            const idx = Math.min(chord.length - 1, Math.round(k * step));
-            if (!used.has(idx)) { used.add(idx); kept.push(chord[idx]); }
-          }
-          chord = kept.sort((a, b) => a.white - b.white);
-        }
-      }
-      for (const ev of chord) {
-        const { nominal } = toNominal(ev.t, pianoInst);
-        pianoNotes.push({ timeMs: Math.round(g.time * 1000), durationMs: 120, nominal, sourceMidi: ev.midi });
-      }
-    }
-  }
-
-  // --- VIOLIN (sustained holds) ---
-  // Style reference (3-track): violin holds the same chord tones as the harmony, sustained until next chord.
-  // At lower presence it becomes a simpler/single line.
-  if (presence.violin > 0) {
-    for (let gi = 0; gi < groups.length; gi++) {
-      const g = groups[gi];
-      const nextT = gi < groups.length - 1 ? groups[gi + 1].time : (g.time + Math.max(medGap, 1));
-      // natural hold = until next event, with a small gap so notes don't smear
-      const holdSec = clamp(nextT - g.time - 0.04, 0.18, 8.0);
-
-      const byNominal = new Map<number, Ev>();
-      for (const ev of g.events) {
-        const { nominal } = toNominal(ev.t, violinInst);
         const prev = byNominal.get(nominal);
         if (!prev || ev.dur > prev.dur) byNominal.set(nominal, ev);
       }
-      let chord = [...byNominal.values()].sort((a, b) => b.white - a.white || b.dur - a.dur); // high to low
-
-      if (presence.violin <= 30) {
-        // single melody line: highest note only
-        chord = chord.length ? [chord[0]] : [];
-      } else if (presence.violin <= 60) {
-        // 1-2 voices
-        const maxVoices = chord.length > 2 ? 2 : chord.length;
-        // keep highest and a supporting tone
-        const kept = [chord[0]];
-        if (maxVoices > 1 && chord.length > 1) {
-          // pick a harmony note (prefer one >=3 semitones below top)
-          const top = chord[0];
-          const support = chord.find((c, idx) => idx > 0 && (top.white - c.white) >= 3 && c.dur >= 0.25) || chord[chord.length - 1];
-          if (support && support !== top) kept.push(support);
-        }
-        chord = kept;
-      } else if (presence.violin < 85) {
-        // moderate: up to 3 voices
-        const maxVoices = Math.min(3, chord.length);
-        if (chord.length > maxVoices) {
-          const kept: Ev[] = [];
-          const step = (chord.length - 1) / Math.max(1, maxVoices - 1);
-          const used = new Set<number>();
-          for (let k = 0; k < maxVoices; k++) {
-            const idx = Math.min(chord.length - 1, Math.round(k * step));
-            if (!used.has(idx)) { used.add(idx); kept.push(chord[idx]); }
-          }
-          chord = kept;
-        }
+      const items = [...byNominal.entries()].map(([nominal, ev]) => ({ ev, nominal }));
+      const chord = thinChord(items, 5);
+      for (const item of chord) {
+        pianoNotes.push({ timeMs: Math.round(g.time * 1000), durationMs: 120, nominal: item.nominal, sourceMidi: item.ev.midi });
       }
-      // presence >= 85: full chord pads (like 3-track reference)
-
-      // thin by density for very low presence
-      if (presence.violin < 20) {
-        // keep only some events
-        // (handled by skipping some groups)
-      }
-
-      for (const ev of chord) {
-        const { nominal } = toNominal(ev.t, violinInst);
-        // use actual note duration when it's meaningful, but at least holdSec, capped
-        const durSec = clamp(Math.max(holdSec, ev.dur), 0.18, 8.0);
-        violinNotes.push({ timeMs: Math.round(g.time * 1000), durationMs: Math.round(durSec * 1000), nominal, sourceMidi: ev.midi });
-      }
-    }
-
-    // extra thinning for very low presence: drop some events
-    if (presence.violin > 0 && presence.violin < 25) {
-      const thinned: MappedNote[] = [];
-      const kept = thinByPresence(violinNotes, clamp(presence.violin * 3, 20, 100));
-      thinned.push(...kept);
-      violinNotes.length = 0; violinNotes.push(...thinned);
     }
   }
 
-  // --- CELLO (sustained low notes only) ---
-  // Style reference: only sustained low notes, real holds, sparse. No muddy intro clutter.
-  if (presence.cello > 0) {
-    // collect low-register source events
-    for (let gi = 0; gi < groups.length; gi++) {
-      const g = groups[gi];
-      for (const ev of g.events) {
-        // cello candidates are notes that are naturally low (below C4) OR fold into cello range
-        const natural = ev.white;
-        const isLow = natural < 60;
-        if (!isLow) continue;
+  // ---------- Violin: string tracks first, piano long notes as fallback ----------
+  if (gen.violin) {
+    const bpm = midi.bpm && midi.bpm > 20 ? midi.bpm : 120;
+    const minGap = Math.max(0.30, 0.5 * 60 / bpm);
+    const stringCandidates = hasStringTrack
+      ? stringSource.filter(e => e.white >= 60 && (e.dur >= 0.25 || (inBuild(e.time) && e.dur >= 0.15)))
+      : [];
+    const pianoCandidates = pianoSource.filter(e => e.white >= 60 && (e.dur >= 0.35 || (inBuild(e.time) && e.dur >= 0.25)));
+    const useString = stringCandidates.length >= 8;
+    const candidates = useString ? stringCandidates : pianoCandidates;
+    if (mix.violin && !useString && pianoCandidates.length === 0) {
+      warnings.push('Violin is on, but no sustained melody notes were found for it.');
+    }
 
-        // only sustained notes (reference: >= 1123ms, we allow >= 700ms; more presence = more lenient)
-        const minDur = presence.cello >= 70 ? 0.7 : presence.cello >= 35 ? 0.9 : 1.2;
-        if (ev.dur < minDur) continue;
+    const groups = groupByOnset(candidates);
+    let lastKept = -Infinity;
+    for (const g of groups) {
+      // String tracks already carry the musical line. Only thin the piano-derived fallback.
+      if (!useString && g.time - lastKept < minGap) continue;
+      const sorted = g.events.slice().sort((a, b) => b.white - a.white || b.dur - a.dur);
+      let picked = sorted;
+      if (!useString) {
+        // From piano: keep the top line plus one lower support note.
+        const top = sorted[0];
+        const support = sorted.find((e, i) => i > 0 && top.white - e.white >= 3 && e.dur >= 0.45);
+        picked = support ? [top, support] : [top];
+      } else {
+        picked = sorted.slice(0, 4);
+      }
+      for (const ev of picked) {
+        const durMs = clamp(Math.round(ev.dur * 1000), 120, 8000);
+        violinNotes.push({
+          timeMs: Math.round(g.time * 1000),
+          durationMs: durMs,
+          nominal: toNominal(ev.t, violinInst).nominal,
+          sourceMidi: ev.midi,
+        });
+      }
+      lastKept = g.time;
+    }
 
-        // skip very early muddy intro hits (reference starts cello at 25263ms, but that's song-specific;
-        // we just avoid very short early clutter by the duration filter above)
-
-        const { nominal } = toNominal(ev.t, celloInst);
-        // make sure it actually lands in cello range
-        if (nominal < celloInst.low || nominal > celloInst.high) { dropped++; continue; }
-        celloNotes.push({ timeMs: Math.round(g.time * 1000), durationMs: Math.round(clamp(ev.dur, 0.5, 8.0) * 1000), nominal, sourceMidi: ev.midi });
+    // Intro lead: if strings enter late, let long piano notes lead on violin.
+    if (hasStringTrack) {
+      for (const ev of pianoSource) {
+        if (ev.time >= violinEntry - 0.05) continue;
+        if (ev.white < 60) continue;
+        if (ev.dur < 0.5) continue;
+        violinNotes.push({
+          timeMs: Math.round(ev.time * 1000),
+          durationMs: clamp(Math.round(ev.dur * 1000), 120, 8000),
+          nominal: toNominal(ev.t, violinInst).nominal,
+          sourceMidi: ev.midi,
+        });
       }
     }
+  }
 
-    // thin cello by presence (keep longest/lowest)
-    if (presence.cello < 80 && celloNotes.length > 0) {
-      const sorted = celloNotes.slice().sort((a, b) => b.durationMs - a.durationMs || a.nominal - b.nominal);
-      const keepCount = clamp(Math.round(sorted.length * (presence.cello / 100)), 1, sorted.length);
-      const kept = new Set(sorted.slice(0, keepCount).map(n => `${n.timeMs}|${n.nominal}|${n.durationMs}`));
-      const filtered = celloNotes.filter(n => kept.has(`${n.timeMs}|${n.nominal}|${n.durationMs}`));
-      celloNotes.length = 0; celloNotes.push(...filtered);
+  // ---------- Cello: sustained low notes from all tracks ----------
+  if (gen.cello) {
+    const bpm = midi.bpm && midi.bpm > 20 ? midi.bpm : 120;
+    const barSec = (midi.beatsPerBar || 4) * 60 / bpm;
+    const celloStart = hasStringTrack
+      ? violinEntry
+      : Math.min(songEnd * 0.2, 8 * barSec);
+    const low = events.filter(e => e.white < 60 && e.dur >= 0.8);
+    const nonIntro = low.filter(e => e.time >= celloStart - 0.05);
+    const pool = nonIntro.length >= 4 ? nonIntro : low;
+    if (mix.cello && pool.length === 0) {
+      warnings.push('Cello is on, but no sustained low notes were found for it.');
     }
+    const groups = groupByOnset(pool);
+    for (const g of groups) {
+      const byNominal = new Map<number, Ev>();
+      for (const ev of g.events) {
+        const nominal = toNominal(ev.t, celloInst).nominal;
+        if (nominal < celloInst.low || nominal > celloInst.high) { dropped++; continue; }
+        const prev = byNominal.get(nominal);
+        if (!prev || ev.dur > prev.dur) byNominal.set(nominal, ev);
+      }
+      const items = [...byNominal.entries()].map(([nominal, ev]) => ({ ev, nominal }));
+      const chord = thinChord(items, 3);
+      for (const item of chord) {
+        celloNotes.push({
+          timeMs: Math.round(g.time * 1000),
+          durationMs: clamp(Math.round(item.ev.dur * 1000), 120, 8000),
+          nominal: item.nominal,
+          sourceMidi: item.ev.midi,
+        });
+      }
+    }
+  }
+
+  // Move the notes of a disabled instrument to a selected one.
+  let pianoOut = pianoNotes;
+  let violinOut = violinNotes;
+  let celloOut = celloNotes;
+  if (!mix.piano) {
+    if (mix.violin) violinOut = mergeNotes(violinOut, pianoNotes, violinInst);
+    else celloOut = mergeNotes(celloOut, pianoNotes, celloInst);
+    pianoOut = [];
+  }
+  if (!mix.violin) {
+    if (mix.piano) pianoOut = mergeNotes(pianoOut, violinNotes, pianoInst);
+    else celloOut = mergeNotes(celloOut, violinNotes, celloInst);
+    violinOut = [];
+  }
+  if (!mix.cello) {
+    if (mix.piano) pianoOut = mergeNotes(pianoOut, celloNotes, pianoInst);
+    else violinOut = mergeNotes(violinOut, celloNotes, violinInst);
+    celloOut = [];
   }
 
   const tracks: BuiltTrack[] = [];
-  if (presence.piano > 0) {
-    const notes = dedupe(pianoNotes);
+  if (mix.piano) {
+    const notes = dedupe(pianoOut);
     if (notes.length > 0) tracks.push({ role: 'piano', instrument: pianoInst, notes });
     else warnings.push('Piano is on, but no notes could be placed for it.');
   }
-  if (presence.violin > 0) {
-    const notes = dedupe(violinNotes);
+  if (mix.violin) {
+    const notes = dedupe(violinOut);
     if (notes.length > 0) tracks.push({ role: 'violin', instrument: violinInst, notes });
     else warnings.push('Violin is on, but no notes could be placed for it.');
   }
-  if (presence.cello > 0) {
-    const notes = dedupe(celloNotes);
+  if (mix.cello) {
+    const notes = dedupe(celloOut);
     if (notes.length > 0) tracks.push({ role: 'cello', instrument: celloInst, notes });
-    else if (analysis.lowCount === 0) warnings.push('Cello is on, but this song has no low notes for cello.');
-    else warnings.push('Cello is on, but no sustained low notes were found for it.');
   }
 
-  if (tracks.length === 0 && (presence.piano + presence.violin + presence.cello > 0)) {
-    warnings.push('No notes were placed. Try turning Auto fit on or raising presence.');
+  if (tracks.length === 0) {
+    warnings.push('No notes were placed. Try another instrument combination.');
   }
 
-  // If the MIDI is very "melody-only" (monophonic) and piano is on, it still works (taps).
-  // Add a small note if everything ended up empty for a weird reason.
   const placed = tracks.reduce((s, t) => s + t.notes.length, 0);
   const name = midi.fileName.replace(/\.[^.]+$/, '') || 'song';
+  const bpmOut = midi.bpm ? Math.round(midi.bpm) : 120;
 
   return {
     name,
-    bpm: midi.bpm ? Math.round(midi.bpm) : 120,
+    bpm: bpmOut,
     tracks,
     warnings,
-    stats: { sourceNotes: sourceNotes.length, placedNotes: placed, transposed: transpose, dropped },
+    stats: { sourceNotes: sourceNotes.length, placedNotes: placed, transposed: transposeStart, dropped },
   };
 }
 

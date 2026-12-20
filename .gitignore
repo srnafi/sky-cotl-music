@@ -29,3 +29,8 @@ references/surinukeru-kokoro/transcription_piano_outputs.npz
 references/surinukeru-kokoro/transcription_other_outputs.npz
 references/surinukeru-kokoro/demucs.log
 references/surinukeru-kokoro/transcribe_stems.log
+
+# never publish: local session logs and commercial source media
+opencode-session-*.json
+references/surinukeru-kokoro/source/*.mp3
+references/surinukeru-kokoro/source/*.pdf

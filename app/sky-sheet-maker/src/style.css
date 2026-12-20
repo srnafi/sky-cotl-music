@@ -76,8 +76,8 @@ a { color: var(--accent); }
 .mix-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #eef3f5; cursor: pointer; }
 .mix-toggle input { accent-color: #6bcfc2; width: 16px; height: 16px; }
 .mix-name { }
-.mix-val { font-size: 16px; font-weight: 700; color: #f2f6f8; font-variant-numeric: tabular-nums; }
-.mix-range { width: 100%; accent-color: #6bcfc2; cursor: pointer; }
+.mix-state { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb3c0; }
+.mix-card.is-on .mix-state { color: #dff5f1; }
 .mix-meta { margin-top: 8px; font-size: 12px; color: #b9cad4; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; line-height: 1.5; }
 .mix-fit { color: #dbe8ee; font-weight: 600; }
 

@@ -11,6 +11,8 @@ export interface SkyInstrument {
   color: string;
 }
 
+export type TrackRole = 'piano' | 'strings' | 'bass' | 'percussion' | 'other';
+
 export interface RawNote {
   midi: number;
   time: number;     // seconds
@@ -18,14 +20,33 @@ export interface RawNote {
   velocity: number; // 0-1
   track: number;
   trackName: string;
+  program: number | null;
+  channel: number | null;
+  isPercussion: boolean;
+}
+
+export interface TrackInfo {
+  index: number;
+  name: string;
+  program: number | null;
+  channel: number | null;
+  noteCount: number;
+  minMidi: number;
+  maxMidi: number;
+  medianMidi: number;
+  medianDuration: number;
+  maxPolyphony: number;
+  role: TrackRole;
 }
 
 export interface ParsedMidi {
   fileName: string;
   bpm: number | null;
+  beatsPerBar: number;
   duration: number; // seconds
   notes: RawNote[];
   trackNames: string[];
+  tracks: TrackInfo[];
 }
 
 export interface MappedNote {
@@ -56,10 +77,10 @@ export interface BuildResult {
   };
 }
 
-export interface Presence {
-  piano: number;
-  violin: number;
-  cello: number;
+export interface MixSelection {
+  piano: boolean;
+  violin: boolean;
+  cello: boolean;
 }
 
 export interface FitInfo {
@@ -71,6 +92,5 @@ export interface FitInfo {
   outOfRange: number;
   total: number;
   fitPercent: number;   // 0-100
-  suggestedPresence: number; // 0-100
   reason: string;
 }
